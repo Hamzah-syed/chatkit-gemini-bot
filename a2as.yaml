@@ -1,0 +1,191 @@
+manifest:
+  version: "0.1.2"
+  schema: https://a2as.org/cert/schema
+  subject:
+    name: hamzah-syed/chatkit-gemini-bot
+    source: https://github.com/hamzah-syed/chatkit-gemini-bot
+    branch: master
+    commit: "fc414970"
+    scope: [backend/main.py]
+  issued:
+    by: A2AS.org
+    at: '2026-01-26T16:11:13Z'
+  signatures:
+    digest: sha256:gC5V5Iv6x_fYv6-6jwvwtumhCh0H-OjWyAxnxha6YWY
+    key: ed25519:Znk1Rg7SRg2mVlcoJ-6BD78B7J6y2Zr0ZgWd5KXXeH0
+    sig: ed25519:kSXHY1rIx_qa46jPvDj9OqOuVx6tFPavsI99WsiG8f_QNWxBxd_rnltUNRDAEW-PP9Ytj5z4-AlsxrXf1-InBw
+
+agents:
+  server:
+    type: instance
+    models: [gemini_model]
+    params:
+      class: GeminiChatKitServer
+      name: Gemini Assistant
+      instructions: ['You are a helpful, friendly assistant powered by Google Gemini. Be concise and clear.']
+
+models:
+  gemini_model:
+    type: variable
+    agents: [server]
+
+imports:
+  Agent: agents.Agent
+  AgentContext: chatkit.agents.AgentContext
+  Any: typing.Any
+  AssistantMessageItem: chatkit.types.AssistantMessageItem
+  AsyncIterator: typing.AsyncIterator
+  ChatKitServer: chatkit.server.ChatKitServer
+  CORSMiddleware: fastapi.middleware.cors.CORSMiddleware
+  dataclass: dataclasses.dataclass
+  datetime: datetime.datetime
+  FastAPI: fastapi.FastAPI
+  field: dataclasses.field
+  LitellmModel: agents.extensions.models.litellm_model.LitellmModel
+  load_dotenv: dotenv.load_dotenv
+  os: os
+  Page: chatkit.types.Page
+  Path: pathlib.Path
+  Request: fastapi.Request
+  Response: fastapi.responses.Response
+  Runner: agents.Runner
+  StaticFiles: fastapi.staticfiles.StaticFiles
+  Store: chatkit.store.Store
+  stream_agent_response: chatkit.agents.stream_agent_response
+  StreamingResponse: fastapi.responses.StreamingResponse
+  StreamingResult: chatkit.server.StreamingResult
+  ThreadItem: chatkit.types.ThreadItem
+  ThreadItemAddedEvent: chatkit.types.ThreadItemAddedEvent
+  ThreadItemConverter: chatkit.agents.ThreadItemConverter
+  ThreadItemDoneEvent: chatkit.types.ThreadItemDoneEvent
+  ThreadItemUpdatedEvent: chatkit.types.ThreadItemUpdatedEvent
+  ThreadMetadata: chatkit.types.ThreadMetadata
+  timezone: datetime.timezone
+  uuid: uuid
+  uvicorn: uvicorn
+
+functions:
+  __init__:
+    type: sync
+    module: backend.main
+    args: [self, data_store]
+  _get_items:
+    type: sync
+    module: backend.main
+    args: [self, thread_id]
+    params:
+      returns: list[ThreadItem]
+  add_thread_item:
+    type: async
+    module: backend.main
+    args: [self, thread_id, item, context]
+    params:
+      returns: None
+  chatkit_endpoint:
+    type: async
+    module: backend.main
+    args: [request]
+  debug_threads:
+    type: async
+    module: backend.main
+  delete_attachment:
+    type: async
+    module: backend.main
+    args: [self, attachment_id, context]
+    params:
+      returns: None
+  delete_thread:
+    type: async
+    module: backend.main
+    args: [self, thread_id, context]
+    params:
+      returns: None
+  delete_thread_item:
+    type: async
+    module: backend.main
+    args: [self, thread_id, item_id, context]
+    params:
+      returns: None
+  generate_item_id:
+    type: sync
+    module: backend.main
+    args: [self, item_type, thread, context]
+    params:
+      returns: str
+  generate_thread_id:
+    type: sync
+    module: backend.main
+    args: [self, context]
+    params:
+      returns: str
+  health:
+    type: async
+    module: backend.main
+  load_attachment:
+    type: async
+    module: backend.main
+    args: [self, attachment_id, context]
+    params:
+      returns: Any
+  load_item:
+    type: async
+    module: backend.main
+    args: [self, thread_id, item_id, context]
+    params:
+      returns: ThreadItem
+  load_thread:
+    type: async
+    module: backend.main
+    args: [self, thread_id, context]
+    params:
+      returns: ThreadMetadata
+  load_thread_items:
+    type: async
+    module: backend.main
+    args: [self, thread_id, after, limit, order, context]
+    params:
+      returns: Page[ThreadItem]
+  load_threads:
+    type: async
+    module: backend.main
+    args: [self, limit, after, order, context]
+    params:
+      returns: Page[ThreadMetadata]
+  respond:
+    type: async
+    module: backend.main
+    args: [self, thread, input, context]
+    params:
+      returns: AsyncIterator
+  save_attachment:
+    type: async
+    module: backend.main
+    args: [self, attachment, context]
+    params:
+      returns: None
+  save_item:
+    type: async
+    module: backend.main
+    args: [self, thread_id, item, context]
+    params:
+      returns: None
+  save_thread:
+    type: async
+    module: backend.main
+    args: [self, thread, context]
+    params:
+      returns: None
+
+variables:
+  GEMINI_API_KEY:
+    type: env
+    params:
+      caller: [os.getenv, LitellmModel]
+      path: [backend.main]
+
+files:
+  .env:
+    type: literal
+    actions: [read]
+    params:
+      path: [ROOT_DIR]
